@@ -1,0 +1,18 @@
+stages:
+  - deploy
+
+variables:
+  SSH_PRIVATE_KEY: "$rsa_private_key"
+  DEV_SERVER_IP: "54.78.183.168"
+before_script:
+  - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+
+deploy_dev:
+  stage: deploy_dev
+  script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEV_SERVER_IP "cd /root/test/ && git pull origin develop"
+  only:
+    - develop
+
